@@ -1,0 +1,3 @@
+# Privacy notice
+
+Project Tracker stores project details, tasks and notes in browser local storage. Backup files are generated locally. Clicking GitHub Activity sends the repository identifier and ordinary request metadata to GitHub's API; GitHub processes those requests under its own privacy statement. GitHub Pages hosts the static site and may process standard hosting request data. The app does not currently include analytics, advertising, AI provider connections, accounts or a server-side project database. Do not store secrets in project notes. You can remove local data through browser site settings. Export a backup before clearing it. See [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
