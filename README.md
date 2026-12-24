@@ -1,26 +1,17 @@
-# Project Tracker
+# Project Tracker 2.0
 
-A lightweight, responsive development workspace by [LowTideCoder](https://github.com/lowtidecoder).
+[Live developer dashboard](https://lowtidecoder.github.io/Project-Tracker/) · [Portfolio](https://github.com/lowtidecoder/lowtidecoder/tree/main/portfolio) · [Privacy](PRIVACY.md) · [Terms](TERMS.md)
 
-[Launch dashboard](https://lowtidecoder.github.io/Project-Tracker/) · [Privacy](PRIVACY.md) · [Terms](TERMS.md)
+A read-only public GitHub activity dashboard for LowTideCoder. Automatically discovers public repositories, displays recent public events, stars, forks, languages and last push dates. Expand a repository for recent commits, pull requests, issues and releases. Search and filter original projects, forks and archived repositories.
 
-## Features
+## Architecture
 
-- Project dashboard, status filters, search and deadlines
-- Editable tasks, release notes, hosting links, issue and PR links
-- GitHub activity: recent commits, pull requests, issues and releases
-- Five-minute in-memory activity cache
-- Local browser storage and JSON backup import/export
-- Responsive dark interface with keyboard focus and button animations
+Static HTML, CSS and JavaScript on GitHub Pages. Public GitHub REST API, five-minute refresh while visible, and in-memory repository activity caching. No credentials, database or paid backend. Public events can be delayed; API rate limits apply. Private repositories and unpushed local changes are not visible.
 
 ## Integration
 
-The browser-side JavaScript interface is `window.ProjectTrackerAPI.githubActivity("owner/repo")`. It returns grouped recent activity with titles and links. It uses GitHub's public REST API and requires no embedded credentials. This is an in-page interface, not a remotely callable hosted API. External AI clients should use GitHub's REST API directly until a separate authenticated service is available.
+`window.ProjectTrackerAPI.githubActivity('owner/repo')` returns four settled results for commits, pull requests, issues and releases. This is a browser interface, not an externally hosted API.
 
-## Hosting
+## Migration
 
-Serve `index.html` using GitHub Pages. No build step or database is required.
-
-## Data and limitations
-
-Project data is stored in your browser; it does not sync across devices. Public GitHub API requests are subject to rate limits. Private repository access is not supported. GitHub activity includes all authors, not just the account owner.
+Version 2 removes manual editing and no longer reads or writes the old local project data. Existing browser storage is not deleted.
