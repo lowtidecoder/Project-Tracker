@@ -76,3 +76,56 @@ test('major feed points to the exact merged pull request and release, with safe 
   event.payload={action:'published'};
   assert.equal(details(event).url,'https://github.com/Veyra-AI-Studio/Veyra-AI/releases');
 });
+
+
+function activityFixture(load){
+  class Node {
+    constructor(tag='div'){this.tag=tag;this.childNodes=[];this.attributes={};this.hidden=false;this.textContent='';this.value=''}
+    get children(){return this.childNodes}
+    append(node){this.childNodes.push(node)}
+    replaceChildren(){this.childNodes=[]}
+    setAttribute(name,value){this.attributes[name]=value}
+  }
+  const root={};let context=vm.createContext({window:{},document:{createElement:tag=>new Node(tag),getElementById:id=>root[id]??=new Node()},URL,AbortSignal,console,load});
+  vm.runInContext(script,context);
+  vm.runInContext("orgs=[]; repos=[{id:123,name:'Test',full_name:'owner/Test',owner:{login:'owner'},private:false,fork:false,archived:false,html_url:'https://github.com/owner/Test',stargazers_count:0,forks_count:0,pushed_at:'2026-12-25'}];githubActivity=load;render();",context);
+  const card=root.grid.children[0];
+  const button=card.children.find(n=>n.className==='actions').children.find(n=>n.tag==='button');
+  return {button,panel:card.children.at(-1)};
+}
+test('closing a loading activity panel stays closed when its request finishes',async()=>{
+  let resolve;let calls=0;
+  const {button,panel}=activityFixture(()=>{calls++;return new Promise(done=>{resolve=done})});
+  const opened=button.onclick();
+  await button.onclick();
+  resolve(Array.from({length:4},()=>({status:'fulfilled',value:[]})));
+  await opened;
+  // Regression: pending data used to recreate a visible panel after dismissal.
+  assert.ok(panel.hidden||panel.children.length===0,'dismissed activity became visible');
+  assert.equal(button.attributes['aria-expanded'],'false');
+  assert.equal(button.attributes['aria-controls'],panel.id);
+  assert.equal(calls,1);
+});
+test('close and reopen while loading shares a request and exposes disclosure state',async()=>{
+  let resolve;let calls=0;
+  const {button,panel}=activityFixture(()=>{calls++;return new Promise(done=>{resolve=done})});
+  const opened=button.onclick();
+  assert.equal(button.attributes['aria-expanded'],'true');
+  await button.onclick();
+  await button.onclick();
+  assert.equal(calls,1);
+  assert.equal(panel.hidden,false);
+  assert.equal(button.attributes['aria-expanded'],'true');
+  resolve(Array.from({length:4},()=>({status:'fulfilled',value:[]})));
+  await opened;
+  assert.equal(panel.children.filter(n=>n.tag==='h3').length,4);
+});
+test('rejected activity load is recoverable and allows another attempt',async()=>{
+  let calls=0;
+  const {button,panel}=activityFixture(async()=>{calls++;if(calls===1)throw Error('unavailable');return Array.from({length:4},()=>({status:'fulfilled',value:[]}));});
+  await button.onclick();
+  assert.match(panel.children[0].textContent,/retry/i);
+  await button.onclick();await button.onclick();
+  assert.equal(calls,2);
+  assert.equal(panel.children.filter(n=>n.tag==='h3').length,4);
+});
